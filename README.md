@@ -2,6 +2,8 @@
 
 A personal website template for researchers, PhD students and academics, built with [Astro](https://astro.build). It has pages for research projects, publications, leadership, news updates and personal stories. Every page is filled with placeholder content, so you can see the whole site working before you write a word.
 
+**[See the live demo →](https://azeezakinyemi999.github.io/academic-site-template/)**
+
 **Features**
 
 - Home, About, Research (areas and project pages), Publications & Presentations, Leadership & Community, Updates, Beyond Research and Contact pages
@@ -18,7 +20,7 @@ A personal website template for researchers, PhD students and academics, built w
 1. Click **Use this template → Create a new repository** at the top of this page.
    - Name it `<your-username>.github.io` to publish at `https://<your-username>.github.io/`.
    - Any other name (e.g. `website`) publishes at `https://<your-username>.github.io/website/`. Both work with no configuration.
-2. In your new repository go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. In your new repository go to **Settings → Pages** and set **Source** to **GitHub Actions**. The first automatic run (from creating the repository) fails because Pages wasn't on yet. Re-run it from the **Actions** tab, or just make your first edit.
 3. Edit any file on `main` (start with `src/content/site/settings.yml`). Every push publishes the site, in about two minutes.
 
 ### Working on your computer
