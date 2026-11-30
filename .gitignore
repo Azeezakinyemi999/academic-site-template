@@ -28,3 +28,4 @@ pnpm-debug.log*
 
 # Vercel project link (created by `vercel link`)
 .vercel
+.env*

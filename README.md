@@ -2,7 +2,7 @@
 
 A personal website template for researchers, PhD students and academics, built with [Astro](https://astro.build). It has pages for research projects, publications, leadership, news updates and personal stories. Every page is filled with placeholder content, so you can see the whole site working before you write a word.
 
-**[See the live demo →](https://azeezakinyemi999.github.io/academic-site-template/)**
+**[See the live demo →](https://academic-site-template.vercel.app/)**
 
 **Features**
 
@@ -22,6 +22,12 @@ A personal website template for researchers, PhD students and academics, built w
    - Any other name (e.g. `website`) publishes at `https://<your-username>.github.io/website/`. Both work with no configuration.
 2. In your new repository go to **Settings → Pages** and set **Source** to **GitHub Actions**. The first automatic run (from creating the repository) fails because Pages wasn't on yet. Re-run it from the **Actions** tab, or just make your first edit.
 3. Edit any file on `main` (start with `src/content/site/settings.yml`). Every push publishes the site, in about two minutes.
+
+### Or host it on Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAzeezakinyemi999%2Facademic-site-template)
+
+The button copies the template into a new GitHub repository of yours and publishes it on Vercel. The free Hobby plan covers personal sites, and every push to `main` redeploys. No settings are needed: `vercel.json` and `astro.config.mjs` take care of it. If you host on Vercel, you can delete `.github/workflows/deploy.yml`.
 
 ### Working on your computer
 
@@ -70,6 +76,10 @@ All the writing lives in `src/content/`. Each placeholder file explains what bel
 Colours, fonts, type sizes and spacing are defined once at the top of `src/styles/global.css`. Change them there to restyle the whole site, including dark mode. Page layouts are in `src/pages/` and shared pieces (header, footer, cards) in `src/components/`.
 
 ## Custom domain
+
+**On Vercel:** add the domain under your project's **Settings → Domains**. The site picks up the new address automatically on the next deploy.
+
+**On GitHub Pages:**
 
 1. Add your domain under **Settings → Pages → Custom domain** and follow GitHub's DNS instructions.
 2. Under **Settings → Secrets and variables → Actions → Variables**, add `SITE_URL` (e.g. `https://yourname.com`) and `BASE_PATH` set to `/`.

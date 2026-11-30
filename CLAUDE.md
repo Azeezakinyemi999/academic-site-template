@@ -8,7 +8,7 @@ A personal academic website built with Astro 7. Every page renders from content 
 
 - Astro 7, static output, TypeScript strict. Node >= 22.23.4 (`.nvmrc` pins 24 LTS).
 - Plain CSS: component-scoped styles plus `src/styles/global.css`, whose top section holds every design token. Add no UI framework or Tailwind unless the user asks for one.
-- Published to GitHub Pages by `.github/workflows/deploy.yml`. `astro.config.mjs` derives `site` and `base` from `GITHUB_REPOSITORY`, or from `SITE_URL` / `BASE_PATH` when set.
+- Hosted on GitHub Pages (`.github/workflows/deploy.yml`) or Vercel (`vercel.json`). `astro.config.mjs` derives `site` and `base` from `GITHUB_REPOSITORY`, or from `SITE_URL` / `BASE_PATH` when set.
 
 ## Rules
 
