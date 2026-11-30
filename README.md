@@ -2,7 +2,7 @@
 
 A personal website template for researchers, PhD students and academics, built with [Astro](https://astro.build). It has pages for research projects, publications, leadership, news updates and personal stories. Every page is filled with placeholder content, so you can see the whole site working before you write a word.
 
-**[See the live demo →](https://academic-site-template.vercel.app/)**
+**[See the live demo →](https://academic-site-template-zeta.vercel.app/)**
 
 **Features**
 
