@@ -1,0 +1,123 @@
+---
+// Card for one research project. Used on Home, the Research index and area pages.
+import type { CollectionEntry } from 'astro:content';
+import ImageFrame from './ImageFrame.astro';
+import DraftBadge from './DraftBadge.astro';
+import { isDraft, projectUrl, statusLabel } from '../lib/content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  areaTitle?: string;
+  /** Number drawn on the placeholder when the project has no image. */
+  number?: number;
+  level?: 'h2' | 'h3';
+}
+
+const { project, areaTitle, number, level = 'h3' } = Astro.props;
+const { title, summary, status, period, image, imageAlt } = project.data;
+const Heading = level;
+const href = projectUrl(project);
+---
+
+<article class="project-card">
+  <ImageFrame
+    image={image}
+    alt={imageAlt ?? ''}
+    label={image ? undefined : 'No image'}
+    mark={image ? undefined : String(number ?? project.data.order).padStart(2, '0')}
+    ratio="16 / 10"
+    sizes="(min-width: 54rem) 560px, 100vw"
+  />
+  <div class="project-card__body">
+    <p class="project-card__meta">
+      {areaTitle && <span class="eyebrow">{areaTitle}</span>}
+      {status && <span class:list={['tag', status === 'ongoing' && 'tag--accent']}>{statusLabel[status]}</span>}
+      <DraftBadge draft={isDraft(project)} />
+    </p>
+    <Heading class="project-card__title">
+      <a href={href}>{title}</a>
+    </Heading>
+    <p class="project-card__summary">{summary}</p>
+    <p class="project-card__foot">
+      {period && <span class="mono">{period}</span>}
+      <span class="arrow-link" aria-hidden="true">View project</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .project-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    flex: 1;
+  }
+
+  .project-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .project-card__title {
+    margin-top: 0.15rem;
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+
+  .project-card__title a {
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable via the title link */
+  .project-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .project-card__summary {
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  .project-card__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: auto;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-muted);
+  }
+
+  .project-card:hover :global(.frame__media img) {
+    transform: scale(1.03);
+  }
+
+  .project-card:hover .project-card__title a {
+    color: var(--accent-ink);
+  }
+
+  .project-card:hover .arrow-link::after {
+    transform: translateX(4px);
+  }
+
+  .project-card:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  .project-card__title a:focus-visible {
+    outline: none;
+  }
+</style>

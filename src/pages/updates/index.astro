@@ -1,0 +1,69 @@
+---
+// Updates: short intro → dated list, newest first, grouped by year.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import UpdateRow from '../../components/UpdateRow.astro';
+import { byDateDesc, getPage, getVisible } from '../../lib/content';
+
+const [page, updates] = await Promise.all([getPage('updates'), getVisible('updates')]);
+updates.sort(byDateDesc);
+
+const years = [...new Set(updates.map((u) => u.data.date.getUTCFullYear()))];
+const byYear = years.map((year) => ({
+  year,
+  items: updates.filter((u) => u.data.date.getUTCFullYear() === year),
+}));
+---
+
+<BaseLayout title={page.data.title} description={page.data.intro}>
+  <PageHeader eyebrow="Updates" title={page.data.title} intro={page.data.intro} />
+
+  <div class="wrap">
+    {
+      byYear.map((group) => (
+        <section class="year" aria-labelledby={`y-${group.year}`}>
+          <h2 class="year__label" id={`y-${group.year}`}>{group.year}</h2>
+          <ul role="list" class="year__list">
+            {group.items.map((u) => (
+              <UpdateRow update={u} level="h3" />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .year {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-l);
+    padding-top: var(--space-xl);
+  }
+
+  .year__label {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-m));
+    align-self: start;
+    font-size: var(--step-4);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .year__list :global(.update:first-child) {
+    border-top-color: var(--ink);
+  }
+
+  @media (max-width: 48rem) {
+    .year {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+
+    .year__label {
+      position: static;
+      font-size: var(--step-3);
+    }
+  }
+</style>

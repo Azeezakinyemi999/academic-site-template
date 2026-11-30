@@ -1,0 +1,28 @@
+---
+import { withBase } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+
+<BaseLayout title="Page not found">
+  <PageHeader
+    eyebrow="Error 404"
+    title="This page isn't in the notebook."
+    intro="The link may be old, or the page may have moved. Try one of these instead."
+  >
+    <p class="links">
+      <a class="button button--primary" href={withBase('/')}>Home</a>
+      <a class="button button--ghost" href={withBase('/research/')}>Research</a>
+      <a class="button button--ghost" href={withBase('/publications/')}>Publications</a>
+    </p>
+  </PageHeader>
+</BaseLayout>
+
+<style>
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+</style>

@@ -1,0 +1,15 @@
+# Which entries appear on the homepage, in this order. Use the file name (without .md).
+research:
+  - research-1
+  - research-2
+leadership:
+  - leadership-role-1
+  - community-initiative-1
+publications:
+  - publication-1
+  - preprint-1
+  - talk-1
+honors:
+  - award-1
+  - award-2
+personal: personal-story-1

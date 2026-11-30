@@ -1,0 +1,157 @@
+---
+import { withBase } from '../lib/content';
+// Two-column layout for detail pages: a metadata margin on the left (like a
+// lab notebook's margin notes) and the story on the right.
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  back: { href: string; label: string };
+}
+
+const { title, eyebrow, lead, back } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<article class="detail">
+  <header class="detail__head">
+    <div class="detail__texture graph" aria-hidden="true"></div>
+    <div class="wrap detail__head-inner">
+      <a class="arrow-link arrow-link--back reveal" href={withBase(back.href)}>{back.label}</a>
+      {eyebrow && <p class="eyebrow detail__eyebrow reveal" style="--i:1">{eyebrow}</p>}
+      <h1 class="detail__title reveal" style="--i:2">{title}</h1>
+      {lead && <p class="detail__lead reveal" style="--i:3">{lead}</p>}
+      <slot name="head" />
+    </div>
+  </header>
+
+  <div class:list={['wrap', 'detail__grid', !hasAside && 'detail__grid--single']}>
+    {
+      hasAside && (
+        <aside class="detail__aside" aria-label="Details">
+          <slot name="aside" />
+        </aside>
+      )
+    }
+    <div class="detail__body">
+      <slot />
+    </div>
+  </div>
+
+  <div class="wrap detail__foot">
+    <a class="arrow-link arrow-link--back" href={withBase(back.href)}>{back.label}</a>
+  </div>
+</article>
+
+<style>
+  .detail__head {
+    position: relative;
+    padding-block: var(--space-xl) var(--space-l);
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+  }
+
+  .detail__texture {
+    position: absolute;
+    inset: 0;
+    background-color: transparent;
+    mask-image: linear-gradient(100deg, transparent 40%, black 100%);
+    -webkit-mask-image: linear-gradient(100deg, transparent 40%, black 100%);
+  }
+
+  .detail__head-inner {
+    position: relative;
+  }
+
+  .detail__eyebrow {
+    margin-top: var(--space-m);
+  }
+
+  .detail__title {
+    margin-top: var(--space-xs);
+    max-width: 22ch;
+    font-size: var(--step-4);
+    line-height: 1.02;
+  }
+
+  .detail__lead {
+    margin-top: var(--space-m);
+    max-width: 60ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .detail__grid {
+    display: grid;
+    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding-top: var(--space-xl);
+  }
+
+  .detail__grid--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail__aside {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-m));
+    align-self: start;
+  }
+
+  .detail__body {
+    display: grid;
+    gap: var(--space-xl);
+    min-width: 0;
+  }
+
+  .detail__foot {
+    padding-top: var(--space-xl);
+  }
+
+  /* Margin-note metadata list, used inside the aside slot */
+  .detail__aside :global(dl) {
+    margin: 0;
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .detail__aside :global(dt) {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .detail__aside :global(dd) {
+    margin: 0.2rem 0 0;
+    font-size: var(--step--1);
+    color: var(--ink);
+  }
+
+  .detail__aside :global(dd + dd) {
+    margin-top: 0.35rem;
+  }
+
+  .detail__aside :global(.aside-group) {
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (max-width: 54rem) {
+    .detail__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+
+    .detail__aside {
+      position: static;
+    }
+
+    .detail__aside :global(dl) {
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    }
+  }
+</style>

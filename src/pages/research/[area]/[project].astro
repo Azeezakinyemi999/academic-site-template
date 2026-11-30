@@ -1,0 +1,158 @@
+---
+// Project detail: area link → title & summary → question → approach →
+// contribution → progress → figure → related outputs (blueprint Stage 2).
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DetailShell from '../../../components/DetailShell.astro';
+import ImageFrame from '../../../components/ImageFrame.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import PublicationRow from '../../../components/PublicationRow.astro';
+import UpdateRow from '../../../components/UpdateRow.astro';
+import DraftBadge from '../../../components/DraftBadge.astro';
+import {
+  areaUrl,
+  byDateDesc,
+  byYearDesc,
+  getSettings,
+  getVisible,
+  isDraft,
+  statusLabel,
+} from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getVisible('projects');
+  return projects.map((project) => ({
+    params: { area: project.data.area.id, project: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, question, status, period, image, imageAlt, caption } = project.data;
+const area = await getEntry(project.data.area);
+const { Content } = await render(project);
+const settings = await getSettings();
+
+const outputs = (await getVisible('publications'))
+  .filter((p) => p.data.projects.some((ref) => ref.id === project.id))
+  .sort(byYearDesc);
+const updates = (await getVisible('updates'))
+  .filter((u) => u.data.projects.some((ref) => ref.id === project.id))
+  .sort(byDateDesc);
+---
+
+<BaseLayout title={title} description={summary}>
+  <DetailShell
+    title={title}
+    eyebrow={area?.data.title}
+    lead={summary}
+    back={{ href: area ? areaUrl(area) : '/research/', label: area ? area.data.title : 'All research' }}
+  >
+    <Fragment slot="head">
+      {isDraft(project) && <p class="draft-note"><DraftBadge draft /></p>}
+    </Fragment>
+
+    <Fragment slot="aside">
+      <dl>
+        {
+          area && (
+            <div class="aside-group">
+              <dt>Area</dt>
+              <dd><a href={areaUrl(area)}>{area.data.title}</a></dd>
+            </div>
+          )
+        }
+        {
+          status && (
+            <div class="aside-group">
+              <dt>Status</dt>
+              <dd>{statusLabel[status]}</dd>
+            </div>
+          )
+        }
+        {
+          period && (
+            <div class="aside-group">
+              <dt>Period</dt>
+              <dd>{period}</dd>
+            </div>
+          )
+        }
+        {
+          outputs.length > 0 && (
+            <div class="aside-group">
+              <dt>Outputs</dt>
+              <dd><a href="#outputs">{outputs.length} related {outputs.length === 1 ? 'output' : 'outputs'}</a></dd>
+            </div>
+          )
+        }
+      </dl>
+    </Fragment>
+
+    {
+      question && (
+        <section class="question" aria-label="Research question">
+          <p class="eyebrow">Research question</p>
+          <p class="question__text">{question}</p>
+        </section>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {image && <ImageFrame image={image} alt={imageAlt ?? ''} caption={caption} ratio="16 / 10" sizes="(min-width: 64rem) 820px, 100vw" />}
+
+    {
+      outputs.length > 0 && (
+        <section aria-labelledby="outputs">
+          <SectionHeader title="Related outputs" id="outputs" level="h2" href="/publications/" linkLabel="All publications" />
+          <ul role="list">
+            {outputs.map((p) => (
+              <PublicationRow publication={p} highlight={settings.authorNames} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      updates.length > 0 && (
+        <section aria-labelledby="h-updates">
+          <SectionHeader title="Updates on this project" id="h-updates" level="h2" />
+          <ul role="list">
+            {updates.map((u) => (
+              <UpdateRow update={u} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </DetailShell>
+</BaseLayout>
+
+<style>
+  .draft-note {
+    margin-top: var(--space-s);
+  }
+
+  .question {
+    padding: var(--space-l);
+    border-left: 3px solid var(--accent);
+    background: var(--paper-raised);
+  }
+
+  .question__text {
+    margin-top: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    color: var(--ink);
+    max-width: 36ch;
+  }
+</style>

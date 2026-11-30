@@ -1,0 +1,64 @@
+---
+import { withBase } from '../lib/content';
+// Header for listing pages: back link, eyebrow, title and intro.
+interface Props {
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  back?: { href: string; label: string };
+}
+
+const { title, eyebrow, intro, back } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="page-head__texture graph" aria-hidden="true"></div>
+  <div class="wrap page-head__inner">
+    {back && <a class="arrow-link arrow-link--back page-head__back reveal" href={withBase(back.href)}>{back.label}</a>}
+    {eyebrow && <p class="eyebrow reveal" style="--i:1">{eyebrow}</p>}
+    <h1 class="page-head__title reveal" style="--i:2">{title}</h1>
+    {intro && <p class="page-head__intro reveal" style="--i:3">{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-head {
+    position: relative;
+    padding-block: var(--space-xl) var(--space-l);
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+  }
+
+  .page-head__texture {
+    position: absolute;
+    inset: 0;
+    background-color: transparent;
+    mask-image: linear-gradient(100deg, transparent 35%, black 95%);
+    -webkit-mask-image: linear-gradient(100deg, transparent 35%, black 95%);
+  }
+
+  .page-head__inner {
+    position: relative;
+  }
+
+  .page-head__back {
+    display: inline-flex;
+    margin-bottom: var(--space-m);
+  }
+
+  .page-head__title {
+    margin-top: var(--space-xs);
+    max-width: 20ch;
+    font-size: var(--step-5);
+    line-height: 0.98;
+  }
+
+  .page-head__intro {
+    margin-top: var(--space-m);
+    max-width: 58ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+</style>

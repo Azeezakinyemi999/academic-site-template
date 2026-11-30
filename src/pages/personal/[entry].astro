@@ -1,0 +1,104 @@
+---
+// Personal detail: title and optional date → story or curated collection → back.
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DetailShell from '../../components/DetailShell.astro';
+import ImageFrame from '../../components/ImageFrame.astro';
+import DraftBadge from '../../components/DraftBadge.astro';
+import {
+  formatDate,
+  getVisible,
+  hasStory,
+  isDraft,
+  personalKindLabel,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = (await getVisible('personal')).filter(
+    (e) => hasStory(e) || e.data.gallery.length > 0,
+  );
+  return entries.map((entry) => ({ params: { entry: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'personal'>;
+}
+
+const { entry } = Astro.props;
+const { title, date, kind, summary, image, imageAlt, gallery } = entry.data;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={title} description={summary}>
+  <DetailShell
+    title={title}
+    eyebrow={[personalKindLabel[kind], date && formatDate(date)].filter(Boolean).join(' · ')}
+    lead={summary}
+    back={{ href: '/personal/', label: 'Beyond Research' }}
+  >
+    <Fragment slot="head">
+      {isDraft(entry) && <p class="draft-note"><DraftBadge draft /></p>}
+    </Fragment>
+
+    {image && <ImageFrame image={image} alt={imageAlt ?? ''} ratio="4 / 3" sizes="(min-width: 64rem) 820px, 100vw" />}
+
+    {
+      hasStory(entry) && (
+        <div class="prose story">
+          <Content />
+        </div>
+      )
+    }
+
+    {
+      gallery.length > 0 && (
+        <section aria-label="Gallery">
+          <ul role="list" class="gallery">
+            {gallery.map((item) => (
+              <li>
+                <figure>
+                  <Image src={item.src} alt={item.alt} widths={[400, 700]} sizes="(min-width: 48rem) 33vw, 100vw" />
+                  {item.caption && <figcaption class="mono">{item.caption}</figcaption>}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </DetailShell>
+</BaseLayout>
+
+<style>
+  .draft-note {
+    margin-top: var(--space-s);
+  }
+
+  .story {
+    font-size: var(--step-1);
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-m);
+  }
+
+  .gallery figure {
+    margin: 0;
+  }
+
+  .gallery img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+  }
+
+  .gallery figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--step--2);
+    color: var(--ink-muted);
+  }
+</style>

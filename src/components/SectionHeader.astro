@@ -1,0 +1,64 @@
+---
+import { withBase } from '../lib/content';
+// Numbered section heading with an optional "View all" link.
+interface Props {
+  title: string;
+  index?: number;
+  href?: string;
+  linkLabel?: string;
+  id?: string;
+  level?: 'h2' | 'h3';
+}
+
+const { title, index, href, linkLabel = 'View all', id, level = 'h2' } = Astro.props;
+const Heading = level;
+const number = index !== undefined ? String(index).padStart(2, '0') : undefined;
+---
+
+<div class="section-head">
+  {number && <span class="section-head__index mono" aria-hidden="true">{number}</span>}
+  <Heading class="section-head__title" id={id}>{title}</Heading>
+  <span class="section-head__rule" aria-hidden="true"></span>
+  {href && <a class="arrow-link section-head__link" href={withBase(href)}>{linkLabel}</a>}
+</div>
+
+<style>
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+  }
+
+  .section-head__index {
+    color: var(--accent);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  .section-head__title {
+    font-size: var(--step-3);
+  }
+
+  .section-head__rule {
+    flex: 1;
+    min-width: 1.5rem;
+    height: 1px;
+    align-self: center;
+    background: var(--rule);
+  }
+
+  @media (max-width: 36rem) {
+    .section-head {
+      flex-wrap: wrap;
+    }
+
+    .section-head__rule {
+      display: none;
+    }
+
+    .section-head__link {
+      flex-basis: 100%;
+    }
+  }
+</style>

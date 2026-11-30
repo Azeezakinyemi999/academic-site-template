@@ -1,0 +1,88 @@
+---
+// One dated update. Links to its own story when it has one, otherwise to its
+// public source, otherwise shows as a plain row.
+import type { CollectionEntry } from 'astro:content';
+import DraftBadge from './DraftBadge.astro';
+import { formatDate, hasStory, isDraft, isoDate, updateTypeLabel, updateUrl, withBase } from '../lib/content';
+
+interface Props {
+  update: CollectionEntry<'updates'>;
+  level?: 'h2' | 'h3';
+}
+
+const { update, level = 'h3' } = Astro.props;
+const { title, date, type, summary, link } = update.data;
+const Heading = level;
+const internal = hasStory(update);
+const href = internal ? updateUrl(update) : link;
+const external = !internal && Boolean(link);
+---
+
+<li class="update">
+  <time class="update__date mono" datetime={isoDate(date)}>{formatDate(date)}</time>
+  <div class="update__main">
+    <p class="update__meta">
+      <span class="tag">{updateTypeLabel[type]}</span>
+      <DraftBadge draft={isDraft(update)} />
+    </p>
+    <Heading class="update__title">
+      {href ? <a href={withBase(href)} rel={external ? 'noopener' : undefined}>{title}</a> : title}
+      {external && <span class="update__ext" aria-label="(external link)">↗</span>}
+    </Heading>
+    <p class="update__summary">{summary}</p>
+  </div>
+</li>
+
+<style>
+  .update {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.35rem var(--space-m);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--rule);
+  }
+
+  .update__date {
+    padding-top: 0.2rem;
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  .update__main {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .update__title {
+    font-family: var(--font-body);
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .update__title a {
+    text-decoration: none;
+  }
+
+  .update__title a:hover {
+    text-decoration: underline;
+  }
+
+  .update__ext {
+    margin-left: 0.25em;
+    color: var(--accent);
+    font-size: 0.85em;
+  }
+
+  .update__summary {
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  @media (max-width: 36rem) {
+    .update {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

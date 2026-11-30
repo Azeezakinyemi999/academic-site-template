@@ -1,0 +1,79 @@
+---
+// One honor or award: name, issuer, year, optional note and source link.
+import type { CollectionEntry } from 'astro:content';
+import DraftBadge from './DraftBadge.astro';
+import { isDraft, withBase } from '../lib/content';
+
+interface Props {
+  honor: CollectionEntry<'honors'>;
+  compact?: boolean;
+}
+
+const { honor, compact = false } = Astro.props;
+const { name, issuer, year, url: href, note } = honor.data;
+---
+
+<li class:list={['honor', compact && 'honor--compact']} id={`honor-${honor.id}`}>
+  <span class="honor__year mono">{year}</span>
+  <div class="honor__main">
+    <p class="honor__name">
+      {href ? <a href={withBase(href)}>{name}</a> : name}
+      <DraftBadge draft={isDraft(honor)} />
+    </p>
+    <p class="honor__issuer">{issuer}</p>
+    {!compact && note && <p class="honor__note">{note}</p>}
+  </div>
+</li>
+
+<style>
+  .honor {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .honor:target {
+    background: linear-gradient(90deg, var(--accent-wash), transparent 70%);
+  }
+
+  .honor__year {
+    padding-top: 0.1rem;
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  .honor__main {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .honor__name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .honor__name a {
+    text-decoration: none;
+  }
+
+  .honor__name a:hover {
+    text-decoration: underline;
+  }
+
+  .honor__issuer {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  .honor__note {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+</style>

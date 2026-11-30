@@ -1,0 +1,17 @@
+# Site-wide details used in the header, homepage introduction, footer and page metadata.
+name: "[Name]"
+role: "[Role] · [Department], [University]"
+focus: "[Focus]: one line on the problems you work on"
+intro: "[Short story] Two or three sentences that tell a visitor who you are, what you research and why it matters. This paragraph sits beside your portrait on the homepage, so keep it under about 60 words."
+description: "[Name]: researcher working on [Focus]. Research, publications, leadership and updates."
+authorNames: ["[Name]", "Y. Name"]
+cv: /cv-placeholder.pdf
+contact:
+  label: "[Public contact link]"
+  href: "#"
+  note: "The best way to reach me about research, collaboration or speaking."
+profiles:
+  - { label: "ORCID", href: "#" }
+  - { label: "Google Scholar", href: "#" }
+  - { label: "LinkedIn", href: "#" }
+  - { label: "GitHub", href: "#" }

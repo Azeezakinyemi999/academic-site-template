@@ -1,0 +1,9 @@
+---
+// Marks draft entries in local preview. Drafts never reach the live site.
+interface Props {
+  draft?: boolean;
+}
+const { draft } = Astro.props;
+---
+
+{draft && <span class="tag tag--draft" title="Visible in local preview only">Draft</span>}

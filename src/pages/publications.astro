@@ -1,0 +1,90 @@
+---
+// Publications & presentations: intro → journal articles → preprints → talks
+// and posters, newest first within each group.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import PublicationRow from '../components/PublicationRow.astro';
+import {
+  byYearDesc,
+  getPage,
+  getSettings,
+  getVisible,
+  publicationGroups,
+} from '../lib/content';
+
+const [page, settings, publications, projects] = await Promise.all([
+  getPage('publications'),
+  getSettings(),
+  getVisible('publications'),
+  getVisible('projects'),
+]);
+const projectById = Object.fromEntries(projects.map((p) => [p.id, p]));
+
+const groups = publicationGroups
+  .map((g) => ({
+    ...g,
+    items: publications
+      .filter((p) => (g.types as readonly string[]).includes(p.data.type))
+      .sort(byYearDesc),
+  }))
+  .filter((g) => g.items.length > 0);
+---
+
+<BaseLayout title={page.data.title} description={page.data.intro}>
+  <PageHeader eyebrow="Publications" title={page.data.title} intro={page.data.intro}>
+    {
+      groups.length > 1 && (
+        <nav class="jump" aria-label="Jump to group">
+          {groups.map((g) => (
+            <a class="tag" href={`#${g.id}`}>
+              {g.title} <span class="jump__count">{g.items.length}</span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </PageHeader>
+
+  {
+    groups.map((group, i) => (
+      <section class="section wrap" aria-labelledby={group.id}>
+        <SectionHeader index={i + 1} title={group.title} id={group.id} />
+        <ul role="list">
+          {group.items.map((p) => (
+            <PublicationRow
+              publication={p}
+              highlight={settings.authorNames}
+              projects={p.data.projects.map((ref) => projectById[ref.id]).filter(Boolean)}
+            />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+
+  .jump .tag {
+    padding: 0.35em 0.85em;
+    font-size: var(--step--1);
+    text-decoration: none;
+    background: var(--paper);
+  }
+
+  .jump .tag:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .jump__count {
+    color: var(--accent-ink);
+  }
+</style>

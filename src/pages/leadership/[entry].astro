@@ -1,0 +1,71 @@
+---
+// Leadership or initiative detail: role → organization and dates → purpose →
+// responsibilities → outcomes → optional images and links.
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DetailShell from '../../components/DetailShell.astro';
+import ImageFrame from '../../components/ImageFrame.astro';
+import DraftBadge from '../../components/DraftBadge.astro';
+import {
+  formatRange,
+  getVisible,
+  hasStory,
+  isDraft,
+  leadershipKindLabel, withBase } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = (await getVisible('leadership')).filter(hasStory);
+  return entries.map((entry) => ({ params: { entry: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'leadership'>;
+}
+
+const { entry } = Astro.props;
+const { title, organization, kind, start, end, summary, image, imageAlt, links } = entry.data;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={title} description={summary}>
+  <DetailShell
+    title={title}
+    eyebrow={leadershipKindLabel[kind]}
+    lead={summary}
+    back={{ href: '/leadership/', label: 'Leadership & Community' }}
+  >
+    <Fragment slot="head">
+      {isDraft(entry) && <p class="draft-note"><DraftBadge draft /></p>}
+    </Fragment>
+
+    <Fragment slot="aside">
+      <dl>
+        <div class="aside-group"><dt>Organization</dt><dd>{organization}</dd></div>
+        <div class="aside-group"><dt>Dates</dt><dd>{formatRange(start, end)}</dd></div>
+        <div class="aside-group"><dt>Type</dt><dd>{leadershipKindLabel[kind]}</dd></div>
+        {
+          links.length > 0 && (
+            <div class="aside-group">
+              <dt>Links</dt>
+              {links.map((l) => (
+                <dd><a href={withBase(l.href)}>{l.label}</a></dd>
+              ))}
+            </div>
+          )
+        }
+      </dl>
+    </Fragment>
+
+    {image && <ImageFrame image={image} alt={imageAlt ?? ''} ratio="16 / 9" sizes="(min-width: 64rem) 820px, 100vw" />}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </DetailShell>
+</BaseLayout>
+
+<style>
+  .draft-note {
+    margin-top: var(--space-s);
+  }
+</style>

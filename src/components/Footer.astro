@@ -1,0 +1,131 @@
+---
+import { getNavigation, getSectionCounts, getSettings, linkIsLive, withBase } from '../lib/content';
+
+const [settings, navigation, counts] = await Promise.all([
+  getSettings(),
+  getNavigation(),
+  getSectionCounts(),
+]);
+const siteLinks = [...navigation.primary, ...navigation.footer].filter((l) =>
+  linkIsLive(l.href, counts),
+);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__band graph" aria-hidden="true"></div>
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__contact">
+      <p class="eyebrow">Get in touch</p>
+      <p class="site-footer__invite">
+        <a href={withBase('/contact/')}>Let's talk research, collaboration or ideas.</a>
+      </p>
+      {settings.contact.note && <p class="site-footer__note">{settings.contact.note}</p>}
+    </div>
+
+    <nav class="site-footer__col" aria-label="Footer">
+      <p class="eyebrow">Navigate</p>
+      <ul role="list">
+        {siteLinks.map((l) => <li><a href={withBase(l.href)}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    {
+      settings.profiles.length > 0 && (
+        <div class="site-footer__col">
+          <p class="eyebrow">Profiles</p>
+          <ul role="list">
+            {settings.profiles.map((p) => (
+              <li>
+                <a href={p.href} rel="me noopener">
+                  {p.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="wrap site-footer__base mono">
+    <span>© {year} {settings.name}</span>
+    <span>Built with Astro · Hosted on GitHub Pages</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-2xl);
+    border-top: 1px solid var(--rule);
+  }
+
+  .site-footer__band {
+    height: 3.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--space-l);
+    padding-block: var(--space-xl);
+  }
+
+  .site-footer__invite {
+    margin-top: var(--space-s);
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+
+  .site-footer__invite a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
+
+  .site-footer__note {
+    margin-top: var(--space-s);
+    max-width: 40ch;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  .site-footer__col ul {
+    margin-top: var(--space-s);
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .site-footer__col a {
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+
+  .site-footer__col a:hover {
+    color: var(--accent-ink);
+    text-decoration: underline;
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-m) var(--space-l);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-muted);
+    font-size: var(--step--2);
+  }
+
+  @media (max-width: 48rem) {
+    .site-footer__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .site-footer__contact {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

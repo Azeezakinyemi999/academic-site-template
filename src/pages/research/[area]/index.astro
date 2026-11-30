@@ -1,0 +1,80 @@
+---
+// Research area: name → what connects the projects → every project in it.
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { byOrder, getVisible, hasStory } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const areas = await getVisible('areas');
+  return areas.map((area) => ({ params: { area: area.id }, props: { area } }));
+}
+
+interface Props {
+  area: CollectionEntry<'areas'>;
+}
+
+const { area } = Astro.props;
+const { Content } = await render(area);
+const projects = (await getVisible('projects'))
+  .filter((p) => p.data.area.id === area.id)
+  .sort(byOrder);
+---
+
+<BaseLayout title={area.data.title} description={area.data.summary}>
+  <PageHeader
+    eyebrow="Research area"
+    title={area.data.title}
+    intro={area.data.summary}
+    back={{ href: '/research/', label: 'All research' }}
+  />
+
+  {
+    hasStory(area) && (
+      <section class="section wrap">
+        <div class="prose connect">
+          <Content />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section wrap" aria-labelledby="h-projects">
+    <SectionHeader title={`Projects in ${area.data.title}`} id="h-projects" />
+    {
+      projects.length > 0 ? (
+        <div class="projects">
+          {projects.map((project, i) => (
+            <ProjectCard project={project} number={i + 1} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">No projects published in this area yet.</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .connect {
+    font-size: var(--step-1);
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+
+  .empty {
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 54rem) {
+    .projects {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

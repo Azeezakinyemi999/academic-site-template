@@ -1,0 +1,62 @@
+---
+// Beyond research: short introduction → personal stories → milestones and
+// collections. The whole section hides itself when it has no entries.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import {
+  byOrder,
+  formatDate,
+  getPage,
+  getVisible,
+  hasStory,
+  isDraft,
+  personalKindLabel,
+  personalUrl,
+} from '../../lib/content';
+
+const [page, entries] = await Promise.all([getPage('personal'), getVisible('personal')]);
+entries.sort(byOrder);
+const opens = (e: (typeof entries)[number]) => hasStory(e) || e.data.gallery.length > 0;
+---
+
+<BaseLayout title={page.data.title} description={page.data.intro}>
+  <PageHeader eyebrow="Personal" title={page.data.title} intro={page.data.intro} />
+
+  <section class="section wrap">
+    {
+      entries.length > 0 ? (
+        <div class="entries">
+          {entries.map((entry) => (
+            <EntryCard
+              title={entry.data.title}
+              kicker={personalKindLabel[entry.data.kind]}
+              meta={entry.data.date ? formatDate(entry.data.date) : undefined}
+              summary={entry.data.summary}
+              href={opens(entry) ? personalUrl(entry) : undefined}
+              linkLabel={entry.data.kind === 'collection' ? 'View the collection' : 'Read the story'}
+              image={entry.data.image ?? entry.data.gallery[0]?.src}
+              imageAlt={entry.data.imageAlt ?? entry.data.gallery[0]?.alt}
+              showImage
+              draft={isDraft(entry)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">Nothing here yet.</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+
+  .empty {
+    color: var(--ink-muted);
+  }
+</style>

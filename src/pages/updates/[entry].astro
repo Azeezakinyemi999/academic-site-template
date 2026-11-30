@@ -1,0 +1,129 @@
+---
+// Update detail: title and date → summary → story → related work → back.
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DetailShell from '../../components/DetailShell.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import DraftBadge from '../../components/DraftBadge.astro';
+import {
+  formatDate,
+  getVisible,
+  hasStory,
+  honorUrl,
+  isDraft,
+  isoDate,
+  leadershipUrl,
+  projectUrl,
+  resolve,
+  updateTypeLabel, withBase } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const updates = (await getVisible('updates')).filter(hasStory);
+  return updates.map((entry) => ({ params: { entry: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'updates'>;
+}
+
+const { entry } = Astro.props;
+const { title, date, type, summary, link } = entry.data;
+const { Content } = await render(entry);
+
+const [projects, publications, honors, leadership] = await Promise.all([
+  resolve(entry.data.projects),
+  resolve(entry.data.publications),
+  resolve(entry.data.honors),
+  resolve(entry.data.leadership),
+]);
+
+const related = [
+  ...projects.map((p) => ({ kind: 'Project', title: p.data.title, href: projectUrl(p) })),
+  ...publications.map((p) => ({
+    kind: 'Publication',
+    title: p.data.title,
+    href: p.data.url ?? (p.data.doi ? `https://doi.org/${p.data.doi}` : '/publications/'),
+  })),
+  ...honors.map((h) => ({ kind: 'Honor', title: h.data.name, href: honorUrl(h) })),
+  ...leadership.map((l) => ({
+    kind: 'Leadership',
+    title: l.data.title,
+    href: hasStory(l) ? leadershipUrl(l) : '/leadership/',
+  })),
+];
+---
+
+<BaseLayout title={title} description={summary}>
+  <DetailShell
+    title={title}
+    eyebrow={`${updateTypeLabel[type]} · ${formatDate(date)}`}
+    lead={summary}
+    back={{ href: '/updates/', label: 'All updates' }}
+  >
+    <Fragment slot="head">
+      {isDraft(entry) && <p class="draft-note"><DraftBadge draft /></p>}
+    </Fragment>
+
+    <Fragment slot="aside">
+      <dl>
+        <div class="aside-group">
+          <dt>Date</dt>
+          <dd><time datetime={isoDate(date)}>{formatDate(date)}</time></dd>
+        </div>
+        <div class="aside-group"><dt>Type</dt><dd>{updateTypeLabel[type]}</dd></div>
+        {
+          link && (
+            <div class="aside-group">
+              <dt>Source</dt>
+              <dd><a href={link} rel="noopener">Public source ↗</a></dd>
+            </div>
+          )
+        }
+      </dl>
+    </Fragment>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      related.length > 0 && (
+        <section aria-labelledby="h-related">
+          <SectionHeader title="Related work" id="h-related" level="h2" />
+          <ul role="list" class="related">
+            {related.map((r) => (
+              <li>
+                <span class="tag">{r.kind}</span>
+                <a href={withBase(r.href)}>{r.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </DetailShell>
+</BaseLayout>
+
+<style>
+  .draft-note {
+    margin-top: var(--space-s);
+  }
+
+  .related li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.8rem;
+    padding-block: var(--space-s);
+    border-top: 1px solid var(--rule);
+  }
+
+  .related a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .related a:hover {
+    text-decoration: underline;
+  }
+</style>

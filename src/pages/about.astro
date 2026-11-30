@@ -1,0 +1,217 @@
+---
+// About: opening bio → background → education → experience → honors →
+// optional personal preview (blueprint Stage 2).
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ImageFrame from '../components/ImageFrame.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import TimelineItem from '../components/TimelineItem.astro';
+import HonorRow from '../components/HonorRow.astro';
+import EntryCard from '../components/EntryCard.astro';
+import {
+  byOrder,
+  byStartDesc,
+  byYearDesc,
+  formatRange,
+  getPage,
+  getSettings,
+  getVisible,
+  isDraft,
+  personalUrl, withBase } from '../lib/content';
+
+const [settings, page, education, experience, honors, personal] = await Promise.all([
+  getSettings(),
+  getPage('about'),
+  getVisible('education'),
+  getVisible('experience'),
+  getVisible('honors'),
+  getVisible('personal'),
+]);
+const { Content } = await render(page);
+education.sort(byStartDesc);
+experience.sort(byStartDesc);
+honors.sort(byYearDesc);
+const preview = personal.sort(byOrder)[0];
+
+const sections = [
+  education.length > 0 && 'education',
+  experience.length > 0 && 'experience',
+  honors.length > 0 && 'honors',
+  preview && 'personal',
+].filter(Boolean);
+const n = (s: string) => sections.indexOf(s) + 1;
+---
+
+<BaseLayout title={page.data.title} description={page.data.intro}>
+  <PageHeader eyebrow={page.data.title} title={settings.name} intro={page.data.intro} />
+
+  <div class="wrap about">
+    <aside class="about__aside">
+      <ImageFrame
+        image={page.data.portrait}
+        alt={page.data.portraitAlt ?? `Portrait of ${settings.name}`}
+        label="Portrait"
+        ratio="4 / 5"
+        sizes="(min-width: 54rem) 300px, 70vw"
+      />
+      <dl class="about__facts">
+        <div><dt>Role</dt><dd>{settings.role}</dd></div>
+        <div><dt>Focus</dt><dd>{settings.focus}</dd></div>
+      </dl>
+      <div class="about__actions">
+        {settings.cv && <a class="button button--primary" href={withBase(settings.cv)}>Download CV</a>}
+        <a class="button button--ghost" href={withBase('/research/')}>See research</a>
+      </div>
+    </aside>
+
+    <div class="about__main">
+      <div class="prose about__bio">
+        <Content />
+      </div>
+
+      {
+        education.length > 0 && (
+          <section aria-labelledby="h-education">
+            <SectionHeader index={n('education')} title="Education" id="h-education" />
+            <ul role="list">
+              {education.map((e) => (
+                <TimelineItem
+                  when={formatRange(e.data.start, e.data.end, 'year')}
+                  title={e.data.degree}
+                  place={e.data.institution}
+                  location={e.data.location}
+                  note={e.data.note}
+                  draft={isDraft(e)}
+                />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        experience.length > 0 && (
+          <section aria-labelledby="h-experience">
+            <SectionHeader index={n('experience')} title="Experience" id="h-experience" />
+            <ul role="list">
+              {experience.map((e) => (
+                <TimelineItem
+                  when={formatRange(e.data.start, e.data.end)}
+                  title={e.data.title}
+                  place={e.data.organization}
+                  location={e.data.location}
+                  note={e.data.contribution}
+                  draft={isDraft(e)}
+                />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        honors.length > 0 && (
+          <section aria-labelledby="honors" class="about__honors">
+            <SectionHeader index={n('honors')} title="Honors & awards" id="honors" />
+            <ul role="list">
+              {honors.map((h) => (
+                <HonorRow honor={h} />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        preview && (
+          <section aria-labelledby="h-personal">
+            <SectionHeader index={n('personal')} title="Beyond research" id="h-personal" href={withBase('/personal/')} linkLabel="All stories" />
+            <EntryCard
+              title={preview.data.title}
+              kicker="Personal"
+              summary={preview.data.summary}
+              href={personalUrl(preview)}
+              draft={isDraft(preview)}
+            />
+          </section>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    padding-top: var(--space-xl);
+  }
+
+  .about__aside {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-m));
+    align-self: start;
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .about__facts {
+    margin: 0;
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .about__facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .about__facts dd {
+    margin: 0.15rem 0 0;
+    font-size: var(--step--1);
+  }
+
+  .about__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .about__main {
+    display: grid;
+    gap: var(--space-xl);
+    min-width: 0;
+  }
+
+  .about__bio {
+    font-size: var(--step-1);
+    line-height: 1.6;
+  }
+
+  .about__bio :global(p:first-child) {
+    color: var(--ink);
+  }
+
+  @media (max-width: 54rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .about__aside {
+      position: static;
+      grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .about__actions {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

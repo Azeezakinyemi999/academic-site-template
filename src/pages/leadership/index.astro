@@ -1,0 +1,65 @@
+---
+// Leadership & community: overview → current roles → past roles →
+// community initiatives and outreach.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import {
+  byStartDesc,
+  formatRange,
+  getPage,
+  getVisible,
+  hasStory,
+  isDraft,
+  leadershipUrl,
+} from '../../lib/content';
+
+const [page, entries] = await Promise.all([getPage('leadership'), getVisible('leadership')]);
+entries.sort(byStartDesc);
+
+const groups = [
+  { id: 'current', title: 'Current roles', items: entries.filter((e) => e.data.kind === 'role' && !e.data.end) },
+  { id: 'past', title: 'Past roles', items: entries.filter((e) => e.data.kind === 'role' && e.data.end) },
+  {
+    id: 'community',
+    title: 'Community initiatives & outreach',
+    items: entries.filter((e) => e.data.kind !== 'role'),
+  },
+].filter((g) => g.items.length > 0);
+---
+
+<BaseLayout title={page.data.title} description={page.data.intro}>
+  <PageHeader eyebrow="Leadership" title={page.data.title} intro={page.data.intro} />
+
+  {
+    groups.map((group, i) => (
+      <section class="section wrap" aria-labelledby={`h-${group.id}`}>
+        <SectionHeader index={i + 1} title={group.title} id={`h-${group.id}`} />
+        <div class="entries">
+          {group.items.map((entry) => (
+            <EntryCard
+              title={entry.data.title}
+              kicker={entry.data.organization}
+              meta={formatRange(entry.data.start, entry.data.end)}
+              summary={entry.data.summary}
+              href={hasStory(entry) ? leadershipUrl(entry) : undefined}
+              image={entry.data.image}
+              imageAlt={entry.data.imageAlt}
+              showImage
+              draft={isDraft(entry)}
+            />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+</style>
