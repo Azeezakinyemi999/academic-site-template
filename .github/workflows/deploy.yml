@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   build:
+    # Skipped in the template repository itself (its demo is hosted on Vercel); runs in every copy.
+    if: ${{ !github.event.repository.is_template }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository

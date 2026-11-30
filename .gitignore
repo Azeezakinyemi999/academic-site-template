@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # editor/assistant local files
 .claude/settings.local.json
+
+# Vercel project link (created by `vercel link`)
+.vercel
