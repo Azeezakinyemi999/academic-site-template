@@ -49,6 +49,7 @@ All the writing lives in `src/content/`. Each placeholder file explains what bel
 | To change | Edit |
 |---|---|
 | Your name, role, intro, CV link, contact and profile links | `src/content/site/settings.yml` |
+| Keep search engines away until you launch | `hideFromSearch` in `settings.yml`. It starts as `true`; set it to `false` once your real content is in |
 | Menu items | `src/content/site/navigation.yml` |
 | What appears on the homepage, and in what order | `src/content/home/featured.yml` |
 | About page biography and portrait | `src/content/about/index.md` |

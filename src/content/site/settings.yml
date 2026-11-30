@@ -10,8 +10,13 @@ contact:
   label: "[Public contact link]"
   href: "#"
   note: "The best way to reach me about research, collaboration or speaking."
+  invite: "Let's talk research, collaboration or ideas."
 profiles:
   - { label: "ORCID", href: "#" }
   - { label: "Google Scholar", href: "#" }
   - { label: "LinkedIn", href: "#" }
   - { label: "GitHub", href: "#" }
+
+# While the site still shows placeholders, ask search engines not to index it.
+# Set to false at launch, once your real content is in.
+hideFromSearch: true

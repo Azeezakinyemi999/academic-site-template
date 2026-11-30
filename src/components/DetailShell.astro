@@ -15,12 +15,11 @@ const hasAside = Astro.slots.has('aside');
 
 <article class="detail">
   <header class="detail__head">
-    <div class="detail__texture graph" aria-hidden="true"></div>
-    <div class="wrap detail__head-inner">
-      <a class="arrow-link arrow-link--back reveal" href={withBase(back.href)}>{back.label}</a>
-      {eyebrow && <p class="eyebrow detail__eyebrow reveal" style="--i:1">{eyebrow}</p>}
-      <h1 class="detail__title reveal" style="--i:2">{title}</h1>
-      {lead && <p class="detail__lead reveal" style="--i:3">{lead}</p>}
+    <div class="wrap">
+      <a class="arrow-link arrow-link--back" href={withBase(back.href)}>{back.label}</a>
+      {eyebrow && <p class="eyebrow detail__eyebrow">{eyebrow}</p>}
+      <h1 class="detail__title">{title}</h1>
+      {lead && <p class="detail__lead">{lead}</p>}
       <slot name="head" />
     </div>
   </header>
@@ -45,37 +44,23 @@ const hasAside = Astro.slots.has('aside');
 
 <style>
   .detail__head {
-    position: relative;
-    padding-block: var(--space-xl) var(--space-l);
+    padding-block: var(--space-l);
     border-bottom: 1px solid var(--rule);
-    overflow: hidden;
-  }
-
-  .detail__texture {
-    position: absolute;
-    inset: 0;
-    background-color: transparent;
-    mask-image: linear-gradient(100deg, transparent 40%, black 100%);
-    -webkit-mask-image: linear-gradient(100deg, transparent 40%, black 100%);
-  }
-
-  .detail__head-inner {
-    position: relative;
   }
 
   .detail__eyebrow {
-    margin-top: var(--space-m);
+    margin-top: var(--space-s);
   }
 
   .detail__title {
     margin-top: var(--space-xs);
-    max-width: 22ch;
-    font-size: var(--step-4);
-    line-height: 1.02;
+    max-width: 24ch;
+    font-size: var(--step-title);
+    line-height: 1.05;
   }
 
   .detail__lead {
-    margin-top: var(--space-m);
+    margin-top: var(--space-s);
     max-width: 60ch;
     font-size: var(--step-1);
     line-height: 1.5;

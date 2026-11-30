@@ -18,7 +18,7 @@ const year = new Date().getFullYear();
     <div class="site-footer__contact">
       <p class="eyebrow">Get in touch</p>
       <p class="site-footer__invite">
-        <a href={withBase('/contact/')}>Let's talk research, collaboration or ideas.</a>
+        <a href={withBase('/contact/')}>{settings.contact.invite}</a>
       </p>
       {settings.contact.note && <p class="site-footer__note">{settings.contact.note}</p>}
     </div>
@@ -99,6 +99,8 @@ const year = new Date().getFullYear();
   }
 
   .site-footer__col a {
+    display: inline-block;
+    padding-block: 0.15rem;
     text-decoration: none;
     color: var(--ink-soft);
   }

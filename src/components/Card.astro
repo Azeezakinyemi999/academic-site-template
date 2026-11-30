@@ -1,0 +1,172 @@
+---
+// The one card used across the site (research projects, leadership roles,
+// personal stories). ProjectCard and EntryCard are thin wrappers around it.
+import type { ImageMetadata } from 'astro';
+import ImageFrame from './ImageFrame.astro';
+import DraftBadge from './DraftBadge.astro';
+import { withBase } from '../lib/content';
+
+interface Props {
+  title: string;
+  summary: string;
+  href?: string;
+  /** Small label above the title, e.g. the research area or organization. */
+  kicker?: string;
+  /** Pill next to the kicker, e.g. a project's status. */
+  tag?: { label: string; accent?: boolean };
+  draft?: boolean;
+  /** Left side of the footer line, e.g. a period or date range. */
+  foot?: string;
+  linkLabel?: string;
+  /** Show the image area. Without an image it draws a placeholder with `mark`. */
+  media?: boolean;
+  image?: ImageMetadata;
+  imageAlt?: string;
+  mark?: string;
+  ratio?: string;
+  level?: 'h2' | 'h3';
+}
+
+const {
+  title,
+  summary,
+  href,
+  kicker,
+  tag,
+  draft,
+  foot,
+  linkLabel = 'Read more',
+  media = false,
+  image,
+  imageAlt,
+  mark,
+  ratio = '16 / 10',
+  level = 'h3',
+} = Astro.props;
+const Heading = level;
+const link = withBase(href);
+---
+
+<article class:list={['card', link && 'card--linked']}>
+  {
+    media && (
+      <ImageFrame
+        image={image}
+        alt={imageAlt ?? ''}
+        label={image ? undefined : 'No image'}
+        mark={image ? undefined : mark}
+        ratio={ratio}
+        sizes="(min-width: 54rem) 560px, 100vw"
+      />
+    )
+  }
+  <div class="card__body">
+    {
+      (kicker || tag || draft) && (
+        <p class="card__meta">
+          {kicker && <span class="eyebrow">{kicker}</span>}
+          {tag && <span class:list={['tag', tag.accent && 'tag--accent']}>{tag.label}</span>}
+          <DraftBadge draft={draft} />
+        </p>
+      )
+    }
+    <Heading class="card__title">
+      {link ? <a href={link}>{title}</a> : title}
+    </Heading>
+    <p class="card__summary">{summary}</p>
+    {
+      (foot || link) && (
+        <p class="card__foot">
+          {foot && <span class="mono">{foot}</span>}
+          {link && (
+            <span class="arrow-link card__more" aria-hidden="true">
+              {linkLabel}
+            </span>
+          )}
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    height: 100%;
+  }
+
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    flex: 1;
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .card__title {
+    margin-top: 0.15rem;
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+
+  .card__title a {
+    text-decoration: none;
+  }
+
+  /* The whole card is clickable through the title link */
+  .card--linked .card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card__summary {
+    max-width: 52ch;
+    color: var(--ink-soft);
+  }
+
+  .card__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: auto;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-muted);
+  }
+
+  .card__more {
+    margin-left: auto;
+  }
+
+  .card--linked:hover :global(.frame__media img) {
+    transform: scale(1.03);
+  }
+
+  .card--linked:hover .card__title a {
+    color: var(--accent-ink);
+  }
+
+  .card--linked:hover .card__more::after {
+    transform: translateX(4px);
+  }
+
+  .card--linked:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  .card__title a:focus-visible {
+    outline: none;
+  }
+</style>

@@ -11,7 +11,7 @@ const [page, settings] = await Promise.all([getPage('contact'), getSettings()]);
   <PageHeader eyebrow="Contact" title={page.data.title} intro={page.data.intro} />
 
   <section class="section wrap contact">
-    <div class="contact__primary graph">
+    <div class="contact__primary">
       <p class="eyebrow">Best way to reach me</p>
       <a class="contact__link" href={withBase(settings.contact.href)}>{settings.contact.label}</a>
       {settings.contact.note && <p class="contact__note">{settings.contact.note}</p>}
@@ -50,6 +50,7 @@ const [page, settings] = await Promise.all([getPage('contact'), getSettings()]);
     gap: var(--space-s);
     padding: var(--space-xl) var(--space-l);
     border: 1px solid var(--rule);
+    background: var(--paper-raised);
   }
 
   .contact__link {

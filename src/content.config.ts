@@ -27,8 +27,16 @@ const settings = defineCollection({
     /** Names to bold in publication author lists. */
     authorNames: z.array(z.string()).default([]),
     cv: z.string().optional(),
-    contact: z.object({ label: z.string(), href: z.string(), note: z.string().optional() }),
+    contact: z.object({
+      label: z.string(),
+      href: z.string(),
+      note: z.string().optional(),
+      /** Large line in the footer that links to the Contact page. */
+      invite: z.string().default("Let's talk research, collaboration or ideas."),
+    }),
     profiles: z.array(link).default([]),
+    /** Ask search engines not to index the site (while it still shows placeholders). */
+    hideFromSearch: z.boolean().default(false),
   }),
 });
 

@@ -1,9 +1,8 @@
 ---
-import { withBase } from '../lib/content';
-// Card for a leadership role, initiative or personal story.
+// Card for a leadership role, initiative or personal story. Same look as
+// research cards; without a photo, the placeholder shows the title's initial.
 import type { ImageMetadata } from 'astro';
-import ImageFrame from './ImageFrame.astro';
-import DraftBadge from './DraftBadge.astro';
+import Card from './Card.astro';
 
 interface Props {
   title: string;
@@ -32,98 +31,20 @@ const {
   draft,
   level = 'h3',
 } = Astro.props;
-const Heading = level;
 ---
 
-<article class:list={['entry', href && 'entry--linked']}>
-  {showImage && image && <ImageFrame image={image} alt={imageAlt ?? ''} ratio="3 / 2" sizes="(min-width: 54rem) 560px, 100vw" />}
-  <div class="entry__body">
-    <p class="entry__top">
-      {kicker && <span class="eyebrow">{kicker}</span>}
-      <DraftBadge draft={draft} />
-    </p>
-    <Heading class="entry__title">
-      {href ? <a href={withBase(href)}>{title}</a> : title}
-    </Heading>
-    {meta && <p class="entry__meta mono">{meta}</p>}
-    <p class="entry__summary">{summary}</p>
-    {href && <span class="arrow-link entry__more" aria-hidden="true">{linkLabel}</span>}
-  </div>
-</article>
-
-<style>
-  .entry {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-m);
-    height: 100%;
-  }
-
-  .entry__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    flex: 1;
-    padding-top: var(--space-s);
-    border-top: 2px solid var(--ink);
-  }
-
-  .entry__top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .entry__title {
-    font-size: var(--step-2);
-    line-height: 1.1;
-  }
-
-  .entry__title a {
-    text-decoration: none;
-  }
-
-  .entry--linked .entry__title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .entry__meta {
-    color: var(--ink-muted);
-    font-size: var(--step--2);
-  }
-
-  .entry__summary {
-    color: var(--ink-soft);
-    max-width: 52ch;
-  }
-
-  .entry__more {
-    margin-top: auto;
-    padding-top: var(--space-xs);
-  }
-
-  .entry--linked:hover .entry__title a {
-    color: var(--accent-ink);
-  }
-
-  .entry--linked:hover .entry__more::after {
-    transform: translateX(4px);
-  }
-
-  .entry--linked:hover :global(.frame__media img) {
-    transform: scale(1.03);
-  }
-
-  .entry--linked:focus-within {
-    outline: 2px solid var(--focus);
-    outline-offset: 6px;
-  }
-
-  .entry__title a:focus-visible {
-    outline: none;
-  }
-</style>
+<Card
+  title={title}
+  summary={summary}
+  href={href}
+  kicker={kicker}
+  draft={draft}
+  foot={meta}
+  linkLabel={linkLabel}
+  media={showImage}
+  image={image}
+  imageAlt={imageAlt}
+  mark={title.trim().charAt(0)}
+  ratio="16 / 10"
+  level={level}
+/>

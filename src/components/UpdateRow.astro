@@ -27,7 +27,14 @@ const external = !internal && Boolean(link);
     </p>
     <Heading class="update__title">
       {href ? <a href={withBase(href)} rel={external ? 'noopener' : undefined}>{title}</a> : title}
-      {external && <span class="update__ext" aria-label="(external link)">↗</span>}
+      {
+        external && (
+          <>
+            <span class="update__ext" aria-hidden="true">↗</span>
+            <span class="visually-hidden"> (opens another site)</span>
+          </>
+        )
+      }
     </Heading>
     <p class="update__summary">{summary}</p>
   </div>
@@ -44,7 +51,7 @@ const external = !internal && Boolean(link);
 
   .update__date {
     padding-top: 0.2rem;
-    color: var(--accent-ink);
+    color: var(--ink-muted);
     font-weight: 500;
   }
 

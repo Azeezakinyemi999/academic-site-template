@@ -52,11 +52,10 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
 <BaseLayout>
   <!-- Introduction -->
   <section class="hero">
-    <div class="hero__texture graph" aria-hidden="true"></div>
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <p class="eyebrow reveal">{settings.role}</p>
-        <h1 class="hero__name reveal" style="--i:1">{settings.name}</h1>
+        <h1 class="hero__name reveal">{settings.name}</h1>
+        <p class="hero__role reveal" style="--i:1">{settings.role}</p>
         <p class="hero__focus reveal" style="--i:2">{settings.focus}</p>
         <p class="hero__intro reveal" style="--i:3">{settings.intro}</p>
         <div class="hero__actions reveal" style="--i:4">
@@ -64,16 +63,19 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
           {settings.cv && <a class="button button--ghost" href={withBase(settings.cv)}>Download CV</a>}
         </div>
       </div>
-      <div class="hero__visual reveal" style="--i:3">
-        <ImageFrame
-          image={about.data.portrait}
-          alt={about.data.portraitAlt ?? `Portrait of ${settings.name}`}
-          label="Portrait"
-          ratio="4 / 5"
-          caption="Fig. 0 · Portrait"
-          eager
-          sizes="(min-width: 54rem) 420px, 90vw"
-        />
+      <div class="hero__media">
+        <div class="hero__texture graph" aria-hidden="true"></div>
+        <div class="hero__visual reveal" style="--i:3">
+          <ImageFrame
+            image={about.data.portrait}
+            alt={about.data.portraitAlt ?? `Portrait of ${settings.name}`}
+            label="Portrait"
+            ratio="4 / 5"
+            caption="Fig. 0 · Portrait"
+            eager
+            sizes="(min-width: 54rem) 420px, 90vw"
+          />
+        </div>
       </div>
     </div>
   </section>
@@ -164,7 +166,7 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
     personal && (
       <section class="section wrap" aria-labelledby="h-personal">
         <SectionHeader index={n('personal')} title="Beyond research" id="h-personal" href={withBase('/personal/')} linkLabel="More stories" />
-        <a class="personal graph" href={personalUrl(personal)}>
+        <a class="personal" href={personalUrl(personal)}>
           <div class="personal__media">
             <ImageFrame
               image={personal.data.image}
@@ -189,32 +191,56 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
 <style>
   /* ── Introduction ── */
   .hero {
+    --hero-pt: var(--space-xl);
+    --hero-pb: var(--space-2xl);
+    --hero-gap: var(--space-xl);
     position: relative;
-    padding-block: var(--space-xl) var(--space-2xl);
+    padding-block: var(--hero-pt) var(--hero-pb);
     border-bottom: 1px solid var(--rule);
     overflow: hidden;
-  }
-
-  .hero__texture {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 48%;
-    border-left: 1px solid var(--rule);
   }
 
   .hero__grid {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-    gap: var(--space-xl);
-    align-items: center;
+    gap: var(--hero-gap);
+  }
+
+  .hero__text {
+    align-self: center;
+  }
+
+  /* The graph-paper panel belongs to the portrait column, so it can never
+     slide under the text: it starts halfway into the gap and runs to the edge. */
+  .hero__media {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero__texture {
+    position: absolute;
+    top: calc(-1 * var(--hero-pt));
+    bottom: calc(-1 * var(--hero-pb));
+    left: calc(var(--hero-gap) / -2);
+    right: -100vw;
+    border-left: 1px solid var(--rule);
   }
 
   .hero__name {
-    margin-top: var(--space-s);
     font-size: var(--step-5);
     line-height: 0.95;
     letter-spacing: -0.02em;
+  }
+
+  .hero__role {
+    margin-top: var(--space-m);
+    max-width: 40ch;
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
   }
 
   .hero__focus {
@@ -243,8 +269,14 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
   }
 
   .hero__visual {
+    position: relative;
     width: min(100%, 420px);
-    justify-self: center;
+  }
+
+  /* Empty portrait: plain paper, so it doesn't vanish into the graph panel */
+  .hero__visual :global(.frame__placeholder) {
+    background-color: var(--paper-raised);
+    background-image: none;
   }
 
   .hero__visual :global(.frame__media) {
@@ -294,6 +326,7 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
     align-items: center;
     padding: var(--space-l);
     border: 1px solid var(--rule);
+    background: var(--paper-raised);
     text-decoration: none;
     color: inherit;
   }
@@ -334,10 +367,13 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .hero__media {
+      padding-top: var(--space-l);
+    }
+
     .hero__texture {
-      width: 100%;
-      top: auto;
-      height: 38%;
+      top: 0;
+      left: -100vw;
       border-left: 0;
       border-top: 1px solid var(--rule);
     }
@@ -348,6 +384,16 @@ const n = (zone: string) => zones.indexOf(zone) + 1;
 
     .personal {
       padding: var(--space-m);
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .hero__actions {
+      flex-direction: column;
+    }
+
+    .hero__actions .button {
+      width: 100%;
     }
   }
 </style>

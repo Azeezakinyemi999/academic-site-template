@@ -19,6 +19,18 @@ A personal academic website built with Astro 7. Every page renders from content 
 - File names are URL slugs. Don't rename a published entry without adding a redirect.
 - Keep the placeholder edge cases when changing components: a project with no image, a long title, a draft, entries with no story, an update that links to its source.
 
+## Design rules
+
+Keep these unless the user asks otherwise:
+
+- Copper (`--accent`) is for links, buttons, section numbers and the hero focus line. Dates and years use `--ink-muted`.
+- Graph paper only in the hero panel, the footer band and image placeholders.
+- The fade-in animation (`.reveal`) only on the homepage.
+- `src/components/Card.astro` is the one card; `ProjectCard` and `EntryCard` wrap it.
+- Interior page and detail titles use `--step-title`; the giant `--step-5` is for the homepage name only.
+- No text smaller than `--step--2` (about 13px); links at least 24px tall for touch.
+- `hideFromSearch` in `settings.yml` adds a noindex tag while the site still shows placeholders.
+
 ## Working conventions
 
 - Astro 7 is newer than most training data: check current docs (Context7 or docs.astro.build) before using an Astro API.

@@ -2,7 +2,7 @@
   "name": "academic-site-template",
   "description": "A content-free personal academic website template built with Astro: research, publications, leadership, updates and more.",
   "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "license": "MIT",
   "engines": {
